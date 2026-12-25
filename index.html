@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#16110e" />
+    <title>Classic 3D Chess</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- 3D Viewport Canvas -->
+      <main id="scene-container" class="scene-stage" aria-label="3D Chess Board"></main>
+
+      <!-- Mobile-first Top Status HUD -->
+      <header class="hud-top">
+        <div class="status-card" role="status" aria-live="polite">
+          <div class="turn-row">
+            <span id="turn-swatch" class="turn-swatch is-white" aria-hidden="true"></span>
+            <div class="turn-text">
+              <span id="status-headline" class="status-headline">White's Turn</span>
+              <span id="status-detail" class="status-detail">Tap a piece to see all legal moves.</span>
+            </div>
+            <span id="status-badge" class="status-badge" hidden>CHECK</span>
+          </div>
+
+          <div class="captured-strip" aria-label="Captured pieces">
+            <div class="captured-group">
+              <span class="captured-label">White</span>
+              <span id="captured-by-white" class="captured-pieces">—</span>
+              <span id="white-adv" class="material-adv" hidden></span>
+            </div>
+            <div class="captured-divider" aria-hidden="true"></div>
+            <div class="captured-group">
+              <span class="captured-label">Black</span>
+              <span id="captured-by-black" class="captured-pieces">—</span>
+              <span id="black-adv" class="material-adv" hidden></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile-first Bottom Thumb Action Bar -->
+      <nav class="hud-bottom" aria-label="Game controls">
+        <div class="action-bar">
+          <button type="button" id="btn-undo" class="action-btn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" />
+            </svg>
+            <span>Undo</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-autoflip"
+            class="action-btn is-active"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>Auto-Flip</span>
+          </button>
+
+          <button type="button" id="btn-view" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span id="btn-view-label">View</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-moves"
+            class="action-btn"
+            aria-controls="moves-drawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+            <span>Moves</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-sound"
+            class="action-btn is-active"
+            aria-pressed="true"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5Z" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M11 5L6 9H2v6h4l5 4V5Z" />
+              <path d="m22 9-6 6M16 9l6 6" />
+            </svg>
+            <span id="btn-sound-label">Sound</span>
+          </button>
+
+          <button type="button" id="btn-new" class="action-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Pawn Promotion Modal Dialog -->
+    <dialog id="promotion-dialog" class="chess-dialog" aria-labelledby="promotion-title">
+      <form method="dialog" class="dialog-panel">
+        <h1 id="promotion-title" class="dialog-title">Promote Pawn</h1>
+        <p class="dialog-subtitle">Choose a piece to replace your pawn:</p>
+        <div id="promotion-choices" class="promotion-grid">
+          <button type="submit" value="q" class="promo-btn" autofocus>
+            <span class="promo-glyph" data-piece="q">♕</span>
+            <span>Queen</span>
+          </button>
+          <button type="submit" value="r" class="promo-btn">
+            <span class="promo-glyph" data-piece="r">♖</span>
+            <span>Rook</span>
+          </button>
+          <button type="submit" value="b" class="promo-btn">
+            <span class="promo-glyph" data-piece="b">♗</span>
+            <span>Bishop</span>
+          </button>
+          <button type="submit" value="n" class="promo-btn">
+            <span class="promo-glyph" data-piece="n">♘</span>
+            <span>Knight</span>
+          </button>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- New Game Confirmation Dialog -->
+    <dialog
+      id="new-game-dialog"
+      class="chess-dialog"
+      closedby="any"
+      aria-labelledby="new-game-title"
+    >
+      <form method="dialog" class="dialog-panel">
+        <h1 id="new-game-title" class="dialog-title">Start a New Game?</h1>
+        <p class="dialog-subtitle">Your current board position and move history will be reset.</p>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="btn-secondary" autofocus>Keep Playing</button>
+          <button type="submit" value="confirm" class="btn-primary">New Game</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Game Over Dialog -->
+    <dialog
+      id="gameover-dialog"
+      class="chess-dialog"
+      closedby="any"
+      aria-labelledby="gameover-title"
+    >
+      <form method="dialog" class="dialog-panel">
+        <h1 id="gameover-title" class="dialog-title">Checkmate</h1>
+        <p id="gameover-detail" class="dialog-subtitle"></p>
+        <div class="dialog-actions">
+          <button type="submit" value="inspect" class="btn-secondary">Inspect Board</button>
+          <button type="submit" value="new" class="btn-primary" autofocus>Play Again</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Move History Drawer Dialog -->
+    <dialog
+      id="moves-drawer"
+      class="drawer-dialog"
+      closedby="any"
+      aria-labelledby="moves-drawer-title"
+    >
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <h1 id="moves-drawer-title" class="dialog-title">Move History</h1>
+          <button
+            type="button"
+            id="btn-close-moves"
+            class="icon-close-btn"
+            aria-label="Close move history"
+            autofocus
+          >
+            ✕
+          </button>
+        </div>
+        <div id="moves-list-container" class="moves-list-container">
+          <p id="moves-empty" class="moves-empty">No moves played yet. Tap a White piece to begin.</p>
+          <ol id="moves-list" class="moves-list"></ol>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
