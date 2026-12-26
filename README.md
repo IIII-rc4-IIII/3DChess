@@ -21,12 +21,11 @@ Everything is generated in code: no external 3D models, image textures, or audio
 
 ## 💡 What I Learnt
 
-- 🧊 **Procedural 3D in Three.js:** You can build a clean 3D set without touching Blender or shipping heavy assets. Combining `LatheGeometry` profiles, extruded 2D shapes, shared geometry caching, and `CanvasTexture` wood grain kept the bundle small while still looking solid under soft shadows and warm lighting.
-- 📐 **Viewport-driven camera math:** Hardcoded camera positions clip on narrow phones. Deriving camera distance from viewport aspect ratio and FOV solved framing across screen sizes. Interpolating turn flips in spherical coordinates (`THREE.Spherical`) with shortest-angle wrapping stops the board spinning the wrong way, and cancelling the tween on `OrbitControls` input keeps the camera responsive.
-- 👆 **Separating taps from drags on touchscreens:** Piece selection and board orbiting share the same canvas. Adding a lightweight tap filter (cancelling on multi-touch, drags over 10px, or long presses) and raycasting 3D pieces before board tiles stopped misclicks on taller pieces like the King and Queen.
-- 🧪 **Decoupling rules from rendering:** Wrapping `chess.js` in a standalone `ChessEngine` class with injectable storage let me unit-test pins, en passant's offset captured square, castling rook movement, promotion choices, and save/load directly in Node with Vitest (no browser or WebGL required).
-- 🎵 **Web Audio synthesis:** Pairing a fast pitch-dropping triangle oscillator with a short bandpass-filtered noise burst produces a convincing wooden knock without any audio files.
-- 🚀 **Framework-free UI and automated deploys:** Native `<dialog>` elements (with a small fallback for browsers without `closedby="any"`), `100dvh`, and safe-area insets kept the HUD simple. A GitHub Actions workflow runs tests and type-checking before deploying to GitHub Pages on every push to `main`.
+- ⚡ **One-shotting a full 3D app:** This project was built pretty much in one shot. Being clear upfront about what I actually wanted (mobile-first, pass-and-play, classic wooden look, full chess rules) was enough to go from an empty folder to a playable 3D game straight away.
+- 🪵 **Generating 3D visuals and sound in code:** You don't need Blender, texture packs, or audio files to get a tactile result. Generating the piece shapes, wood grain, and wooden knock sounds directly in code kept the whole app lightweight and self-contained.
+- 📱 **Making 3D feel natural on a phone:** Good mobile UX comes down to small details: scaling the camera so the whole board fits on a narrow screen, flipping the view smoothly between turns, and making sure a quick tap on a piece doesn't get confused with dragging the camera.
+- 🧪 **Keeping rules separate from the 3D scene:** Separating the chess logic from the visuals made it easy to run automated tests for tricky moves (like pins, castling, en passant, and promotions) without having to manually play through them on the 3D board.
+- 🚀 **Hands-off web publishing:** Hooking the repo up to GitHub Actions and GitHub Pages means every push runs the tests, builds the app, and updates the live site automatically.
 
 ---
 
