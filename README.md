@@ -6,6 +6,8 @@ Everything is generated in code: no external 3D models, image textures, or audio
 
 🎮 **Live demo:** [Play on GitHub Pages](https://iiii-rc4-iiii.github.io/3DChess/)
 
+![Classic 3D Chess](./docs/screenshot.png)
+
 ---
 
 ## 🛠️ What I Built
